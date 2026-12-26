@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>СметаПро — Конструктор смет и КП в PDF</title>
+  <meta name="description" content="Бесплатный конструктор смет и коммерческих предложений в PDF для частных мастеров. Работает без регистрации прямо в браузере.">
+  <!-- Шрифт Inter (с безопасным системным fallback для офлайн-режима) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       БАЗОВЫЕ ПЕРЕМЕННЫЕ И СБРОС СТИЛЕЙ
+       ========================================================================== */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #0f4c5c;
+      --accent-hover: #0a3642;
+      --accent-soft: #e6f0f3;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --success: #047857;
+      --success-soft: #ecfdf5;
+      --radius: 10px;
+      --radius-sm: 7px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       ВЕРХНЯЯ ПАНЕЛЬ (ШАПКА ПРИЛОЖЕНИЯ)
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .brand-subtitle {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       КНОПКИ И ЭЛЕМЕНТЫ УПРАВЛЕНИЯ
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.05s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: var(--surface-muted);
+      border-color: #94a3b8;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 8px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+      border-color: transparent;
+    }
+
+    .btn-danger-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-icon {
+      padding: 6px;
+      width: 30px;
+      height: 30px;
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       МОБИЛЬНЫЕ ВКЛАДКИ (СКРЫТЫ НА ДЕСКТОПЕ)
+       ========================================================================== */
+    .mobile-tabs {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      gap: 8px;
+      position: sticky;
+      top: 55px;
+      z-index: 35;
+    }
+
+    .mobile-tab-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mobile-tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ (2 КОЛОНКИ)
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(420px, 540px) 1fr;
+      gap: 20px;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px;
+      align-items: start;
+    }
+
+    /* Левая колонка — редактор */
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .card-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Поля форм */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+      line-height: 1.45;
+    }
+
+    /* Быстрые кнопки старта */
+    .quick-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quick-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Карточка одной позиции сметы */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-row {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-row-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .item-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .item-row-bottom {
+      display: grid;
+      grid-template-columns: 1.15fr 0.72fr 0.72fr 0.9fr 0.95fr;
+      gap: 6px;
+      align-items: end;
+    }
+
+    .item-total-box {
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Блок скидки и аванса */
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-muted);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .inline-input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pro-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+    }
+
+    .pro-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    .print-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    /* Экспорт-блок внизу редактора */
+    .export-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .export-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       ПРАВАЯ КОЛОНКА — ЖИВОЙ ПРЕДПРОСМОТР ЛИСТА A4
+       ========================================================================== */
+    .preview-pane {
+      position: sticky;
+      top: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .preview-toolbar {
+      width: 100%;
+      max-width: 210mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .preview-scale-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      padding-bottom: 24px;
+    }
+
+    /* Сам лист формата A4 */
+    .a4-sheet {
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      box-shadow: var(--shadow-md);
+      padding: 16mm 15mm 14mm;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      padding-bottom: 14px;
+      border-bottom: 2.5px solid var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .doc-title-block {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .doc-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .doc-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 4px;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .doc-number-line {
+      font-size: 12.5px;
+      color: #475569;
+    }
+
+    .doc-master-block {
+      text-align: right;
+      min-width: 170px;
+      max-width: 240px;
+      flex-shrink: 0;
+    }
+
+    .doc-master-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .doc-master-meta {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    /* Сетка метаданных документа */
+    .doc-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 18px;
+    }
+
+    .doc-meta-item {
+      min-width: 0;
+    }
+
+    .doc-meta-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+
+    .doc-meta-value {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    /* Таблицы позиций */
+    .doc-section {
+      margin-bottom: 16px;
+    }
+
+    .doc-section-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .doc-table thead th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 7px 8px;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .doc-table thead th.num,
+    .doc-table tbody td.num,
+    .doc-table tfoot td.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .doc-table thead th.center,
+    .doc-table tbody td.center {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .doc-table tbody tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .doc-table tbody td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      color: #0f172a;
+    }
+
+    .doc-table tfoot td {
+      padding: 7px 8px;
+      font-weight: 600;
+      color: #0f172a;
+      background: #f8fafc;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .doc-empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      color: #64748b;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    /* Итоговый блок */
+    .doc-summary-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+      margin-bottom: 18px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .doc-summary {
+      width: 320px;
+      max-width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .doc-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #334155;
+    }
+
+    .doc-summary-row.total {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-bottom: none;
+    }
+
+    .doc-summary-row.prepay {
+      background: var(--accent-soft);
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .doc-summary-row.remainder {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 500;
+      border-bottom: none;
+    }
+
+    /* Примечания и подписи */
+    .doc-notes {
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 20px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .doc-notes-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    .doc-notes-body {
+      font-size: 12px;
+      color: #334155;
+      white-space: pre-line;
+      line-height: 1.5;
+    }
+
+    .doc-signatures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-top: auto;
+      padding-top: 16px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .sig-box {
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .sig-line {
+      margin-top: 22px;
+      border-bottom: 1px solid #94a3b8;
+      padding-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #64748b;
+    }
+
+    .doc-footer-brand {
+      margin-top: 16px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+
+    /* ==========================================================================
+       МОДАЛЬНЫЕ ОКНА И УВЕДОМЛЕНИЯ (TOAST)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .modal-body {
+      padding: 16px;
+      max-height: 65vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .draft-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      margin-bottom: 8px;
+    }
+
+    .draft-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .draft-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .draft-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Мобильная нижняя панель быстрого экспорта */
+    .mobile-bottom-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 38;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      gap: 8px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    /* ==========================================================================
+       АДАПТИВНОСТЬ (ПЛАНШЕТЫ И СМАРТФОНЫ)
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 12px 12px 84px;
+      }
+
+      .mobile-tabs {
+        display: flex;
+      }
+
+      .mobile-bottom-bar {
+        display: flex;
+      }
+
+      .preview-pane {
+        position: static;
+      }
+
+      body[data-mobile-view="editor"] .preview-pane {
+        display: none;
+      }
+
+      body[data-mobile-view="preview"] .editor-pane {
+        display: none;
+      }
+
+      .a4-sheet {
+        padding: 18px 16px;
+        min-height: auto;
+      }
+
+      .doc-meta-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-header {
+        padding: 10px 12px;
+      }
+
+      .brand-subtitle {
+        display: none;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .item-row-bottom {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .item-row-bottom .col-span-2-sm {
+        grid-column: 1 / -1;
+      }
+
+      .export-buttons {
+        grid-template-columns: 1fr;
+      }
+
+      .doc-header {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .doc-master-block {
+        text-align: left;
+        max-width: none;
+      }
+
+      .doc-signatures {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .doc-summary {
+        width: 100%;
+      }
+    }
+
+    /* ==========================================================================
+       СТИЛИ ПЕЧАТИ / СОХРАНЕНИЯ В PDF (СТРОГО A4)
+       ========================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-size: 12.5px;
+      }
+
+      .app-header,
+      .mobile-tabs,
+      .mobile-bottom-bar,
+      .editor-pane,
+      .preview-toolbar,
+      .modal-backdrop,
+      .toast {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .preview-pane {
+        display: block !important;
+        position: static !important;
+      }
+
+      .preview-scale-wrap {
+        display: block !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      .a4-sheet {
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 270mm !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .doc-header {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .doc-meta-grid,
+      .doc-table thead th,
+      .doc-table tfoot td,
+      .doc-summary-row.total,
+      .doc-summary-row.prepay,
+      .doc-summary-row.remainder,
+      .doc-notes {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .doc-table tr,
+      .doc-summary-wrap,
+      .doc-notes,
+      .doc-signatures {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .doc-section-title {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body data-mobile-view="editor">
+
+  <!-- ======================================================================
+       ВЕРХНЯЯ ПАНЕЛЬ ПРИЛОЖЕНИЯ
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/>
+          <line x1="8" y1="17" x2="13" y2="17"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">СметаПро</div>
+        <div class="brand-subtitle">Конструктор смет и КП в PDF для частных мастеров</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn" id="btnOpenDrafts">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Мои сметы
+        <span class="badge-count" id="draftsCount">0</span>
+      </button>
+      <button type="button" class="btn btn-primary" id="btnPrintTop">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Скачать PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Мобильный переключатель вкладок -->
+  <nav class="mobile-tabs" aria-label="Переключение вида">
+    <button type="button" class="mobile-tab-btn active" data-tab="editor">Редактор</button>
+    <button type="button" class="mobile-tab-btn" data-tab="preview">Предпросмотр PDF</button>
+  </nav>
+
+  <!-- ======================================================================
+       ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ
+       ====================================================================== -->
+  <main class="workspace">
+
+    <!-- ЛЕВАЯ КОЛОНКА: РЕДАКТОР -->
+    <section class="editor-pane" aria-label="Редактор сметы">
+
+      <!-- Панель быстрого старта -->
+      <div class="card" style="padding: 12px 16px;">
+        <div class="quick-bar">
+          <div class="quick-bar-group">
+            <button type="button" class="btn btn-sm" id="btnLoadExample">Загрузить пример</button>
+            <button type="button" class="btn btn-sm" id="btnNewBlank">Новая пустая смета</button>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnSaveDraft">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Сохранить черновик
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. Профиль мастера -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">1. Профиль мастера</h2>
+          <span class="card-hint">Сохраняется автоматически</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="masterName">Имя мастера / название бригады</label>
+            <input type="text" id="masterName" placeholder="Например: Алексей Соколов — ремонт квартир">
+          </div>
+          <div class="form-group">
+            <label for="masterContact">Телефон или Telegram</label>
+            <input type="text" id="masterContact" placeholder="+7 999 123-45-67 / @master">
+          </div>
+          <div class="form-group">
+            <label for="masterCity">Город / специализация</label>
+            <input type="text" id="masterCity" placeholder="Москва · отделка и полы">
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Данные документа / сметы -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">2. Данные сметы</h2>
+          <span class="card-hint" id="autosaveStatus">Автосохранение включено</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="docTitle">Название объекта / сметы</label>
+            <input type="text" id="docTitle" placeholder="Например: Укладка ламината и монтаж плинтуса">
+          </div>
+          <div class="form-group">
+            <label for="docNumber">Номер сметы</label>
+            <input type="text" id="docNumber" placeholder="СМ-001">
+          </div>
+          <div class="form-group">
+            <label for="docDate">Дата составления</label>
+            <input type="date" id="docDate">
+          </div>
+          <div class="form-group">
+            <label for="docDuration">Срок выполнения работ</label>
+            <input type="text" id="docDuration" placeholder="Например: 3 рабочих дня">
+          </div>
+          <div class="form-group">
+            <label for="docValidUntil">Срок действия цены</label>
+            <input type="text" id="docValidUntil" placeholder="Например: 7 дней">
+          </div>
+          <div class="form-group">
+            <label for="clientName">Заказчик (необязательно)</label>
+            <input type="text" id="clientName" placeholder="Имя клиента или адрес">
+          </div>
+          <div class="form-group">
+            <label for="currencySelect">Валюта</label>
+            <select id="currencySelect">
+              <option value="₽">₽ — Рубль</option>
+              <option value="$">$ — Доллар</option>
+              <option value="֏">֏ — Драм</option>
+              <option value="€">€ — Евро</option>
+              <option value="₸">₸ — Тенге</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="clientContact">Контакт заказчика (необязательно)</label>
+            <input type="text" id="clientContact" placeholder="Телефон или @username">
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Позиции сметы -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">3. Позиции сметы</h2>
+          <button type="button" class="btn btn-sm btn-primary" id="btnAddItem">+ Добавить строку</button>
+        </div>
+
+        <datalist id="unitsDatalist">
+          <option value="м²">
+          <option value="м.п.">
+          <option value="шт">
+          <option value="усл.">
+          <option value="час">
+          <option value="компл.">
+          <option value="точ.">
+          <option value="л">
+          <option value="кг">
+        </datalist>
+
+        <div class="items-list" id="itemsList"></div>
+      </div>
+
+      <!-- 4. Итоги, скидка, аванс и примечания -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">4. Скидка, аванс и условия</h2>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="discountValue">Скидка (необязательно)</label>
+            <div class="inline-input-group">
+              <input type="number" id="discountValue" min="0" step="any" placeholder="0">
+              <div class="segmented" role="group" aria-label="Тип скидки">
+                <button type="button" id="discTypePercent" class="active">%</button>
+                <button type="button" id="discTypeFixed">₽</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="prepaymentPercent">Предоплата / аванс (%)</label>
+            <input type="number" id="prepaymentPercent" min="0" max="100" step="1" placeholder="30">
+          </div>
+
+          <div class="form-group full">
+            <label for="docNotes">Примечания и условия</label>
+            <textarea id="docNotes" placeholder="Доставка материалов не включена, гарантия на работы 12 месяцев, оплата поэтапно."></textarea>
+          </div>
+        </div>
+
+        <div class="pro-toggle-row">
+          <div>
+            <span style="font-size: 12.5px; font-weight: 600; color: var(--text);">Убрать подпись «Сделано в СметаПро»</span>
+            <span class="pro-badge">Pro</span>
+            <div style="font-size: 11px; color: var(--text-muted);">Настройка для будущей расширенной версии</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnProInfo">Настроить</button>
+        </div>
+      </div>
+
+      <!-- 5. Экспорт -->
+      <div class="export-card">
+        <div class="export-buttons">
+          <button type="button" class="btn btn-primary" id="btnPrintMain">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Скачать / Сохранить PDF
+          </button>
+          <button type="button" class="btn" id="btnCopyText">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Скопировать для Telegram
+          </button>
+        </div>
+        <div class="print-hint">В окне печати выберите «Сохранить как PDF» (формат A4).</div>
+      </div>
+    </section>
+
+    <!-- ПРАВАЯ КОЛОНКА: ЖИВОЙ ПРЕДПРОСМОТР A4 -->
+    <section class="preview-pane" aria-label="Предпросмотр листа A4">
+      <div class="preview-toolbar">
+        <span>Живой предпросмотр документа · Формат A4</span>
+        <span class="tabular" id="previewTotalBadge">Итого: 0 ₽</span>
+      </div>
+
+      <div class="preview-scale-wrap">
+        <article class="a4-sheet" id="a4Sheet">
+          <!-- Шапка документа -->
+          <header class="doc-header">
+            <div class="doc-title-block">
+              <div class="doc-kicker">Коммерческое предложение / Смета</div>
+              <h1 class="doc-title" id="pDocTitle">Название сметы</h1>
+              <div class="doc-number-line tabular" id="pDocNumberLine">№ СМ-001 от 26.12.2026</div>
+            </div>
+            <div class="doc-master-block">
+              <div class="doc-master-name" id="pMasterName">Имя мастера</div>
+              <div class="doc-master-meta" id="pMasterContact"></div>
+              <div class="doc-master-meta" id="pMasterCity"></div>
+            </div>
+          </header>
+
+          <!-- Метаданные -->
+          <div class="doc-meta-grid" id="pMetaGrid">
+            <div class="doc-meta-item">
+              <div class="doc-meta-label">Заказчик</div>
+              <div class="doc-meta-value" id="pClient">—</div>
+            </div>
+            <div class="doc-meta-item">
+              <div class="doc-meta-label">Дата</div>
+              <div class="doc-meta-value tabular" id="pDate">—</div>
+            </div>
+            <div class="doc-meta-item">
+              <div class="doc-meta-label">Срок работ</div>
+              <div class="doc-meta-value" id="pDuration">—</div>
+            </div>
+            <div class="doc-meta-item">
+              <div class="doc-meta-label">Цена действует</div>
+              <div class="doc-meta-value" id="pValidUntil">—</div>
+            </div>
+          </div>
+
+          <!-- Таблицы работ и материалов -->
+          <div id="pTablesContainer"></div>
+
+          <!-- Итоговый расчёт -->
+          <div class="doc-summary-wrap" id="pSummaryWrap">
+            <div class="doc-summary" id="pSummary"></div>
+          </div>
+
+          <!-- Примечания и условия -->
+          <div class="doc-notes" id="pNotesWrap">
+            <div class="doc-notes-title">Примечания и условия</div>
+            <div class="doc-notes-body" id="pNotes"></div>
+          </div>
+
+          <!-- Место для подписи -->
+          <div class="doc-signatures">
+            <div class="sig-box">
+              Исполнитель
+              <div class="sig-line">
+                <span id="pSigMaster">________________</span>
+                <span>подпись / дата</span>
+              </div>
+            </div>
+            <div class="sig-box">
+              Заказчик (согласовано)
+              <div class="sig-line">
+                <span>________________</span>
+                <span>подпись / дата</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ненавязчивая подпись сервиса (механика органического роста) -->
+          <footer class="doc-footer-brand">
+            Сделано в СметаПро — бесплатный конструктор смет
+          </footer>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Мобильная нижняя панель -->
+  <div class="mobile-bottom-bar">
+    <button type="button" class="btn" id="btnCopyTextMobile" style="flex: 0.9;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Текст
+    </button>
+    <button type="button" class="btn btn-primary" id="btnPrintMobile" style="flex: 1.3;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Скачать PDF
+    </button>
+  </div>
+
+  <!-- Модальное окно: Мои сметы (черновики) -->
+  <div class="modal-backdrop" id="draftsModal" role="dialog" aria-modal="true" aria-labelledby="draftsModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="draftsModalTitle">Мои сметы (черновики)</h3>
+        <button type="button" class="btn btn-ghost btn-icon" id="btnCloseDrafts" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="draftsList"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btnSaveDraftModal">Сохранить текущую смету</button>
+        <button type="button" class="btn" id="btnCloseDraftsFooter">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Pro-заглушка -->
+  <div class="modal-backdrop" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="proModalTitle">Pro-версия СметаПро <span class="pro-badge">Скоро</span></h3>
+        <button type="button" class="btn btn-ghost btn-icon" id="btnClosePro" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0 0 12px; color: var(--text-secondary);">
+          Pro-версия скоро: без подписи сервиса, свой логотип и пакет из нескольких стилей оформления.
+        </p>
+        <ul style="margin: 0; padding-left: 18px; color: var(--text); line-height: 1.7;">
+          <li>Чистый PDF без нижней строки «Сделано в СметаПро»</li>
+          <li>Загрузка логотипа мастера или бригады</li>
+          <li>Набор готовых цветовых тем и шаблонов КП</li>
+          <li>Сохранение неограниченного числа типовых наборов работ</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btnCloseProFooter">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         КОНСТАНТЫ И КЛЮЧИ LOCALSTORAGE
+         ====================================================================== */
+      const STORAGE_KEYS = {
+        profile: 'smetapro_profile_v1',
+        current: 'smetapro_current_v1',
+        drafts: 'smetapro_drafts_v1'
+      };
+
+      const UNITS = ['м²', 'м.п.', 'шт', 'усл.', 'час', 'компл.', 'точ.', 'л', 'кг'];
+
+      function todayISO() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function generateId() {
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      /* ======================================================================
+         ДЕМО-ДАННЫЕ (ПОДГРУЖАЮТСЯ ПРИ ПЕРВОМ ЗАПУСКЕ И ПО КНОПКЕ)
+         ====================================================================== */
+      function getExampleProfile() {
+        return {
+          name: 'Алексей Соколов — мастер по отделке',
+          contact: '+7 999 450-12-34 · @sokolov_remont',
+          city: 'Москва · полы и чистовая отделка'
+        };
+      }
+
+      function getExampleDoc() {
+        return {
+          title: 'Укладка ламината и монтаж плинтуса',
+          number: 'СМ-001',
+          date: todayISO(),
+          duration: '3 дня',
+          validUntil: '7 дней',
+          clientName: 'Ирина (квартира, ул. Лесная, 14)',
+          clientContact: '+7 916 000-00-00',
+          currency: '₽',
+          discountType: 'percent',
+          discountValue: 0,
+          prepaymentPercent: 30,
+          notes: 'Доставка материалов не включена, гарантия на работы 12 месяцев, оплата поэтапно.',
+          items: [
+            { id: generateId(), name: 'Укладка ламината', category: 'work', qty: 20, unit: 'м²', price: 600 },
+            { id: generateId(), name: 'Монтаж плинтуса', category: 'work', qty: 15, unit: 'м.п.', price: 200 },
+            { id: generateId(), name: 'Подложка и расходники', category: 'material', qty: 1, unit: 'компл.', price: 3500 }
+          ]
+        };
+      }
+
+      function getBlankDoc() {
+        return {
+          title: '',
+          number: 'СМ-001',
+          date: todayISO(),
+          duration: '',
+          validUntil: '7 дней',
+          clientName: '',
+          clientContact: '',
+          currency: state.doc.currency || '₽',
+          discountType: 'percent',
+          discountValue: 0,
+          prepaymentPercent: 0,
+          notes: '',
+          items: [
+            { id: generateId(), name: '', category: 'work', qty: 1, unit: 'усл.', price: 0 }
+          ]
+        };
+      }
+
+      /* ======================================================================
+         СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+         ====================================================================== */
+      const state = {
+        profile: { name: '', contact: '', city: '' },
+        doc: getExampleDoc(),
+        drafts: []
+      };
+
+      /* ======================================================================
+         ТОЧНАЯ АРИФМЕТИКА (БЕЗ ОШИБОК ПЛАВАЮЩЕЙ ТОЧКИ)
+         ====================================================================== */
+      function round2(num) {
+        const n = Number(num);
+        if (!Number.isFinite(n)) return 0;
+        return Math.round((n + Number.EPSILON) * 100) / 100;
+      }
+
+      function toCents(num) {
+        return Math.round(round2(num) * 100);
+      }
+
+      function fromCents(cents) {
+        return round2(cents / 100);
+      }
+
+      function formatMoney(amount, currency) {
+        const val = round2(amount);
+        const isInt = Math.abs(val - Math.round(val)) < 1e-9;
+        const formatted = val.toLocaleString('ru-RU', {
+          minimumFractionDigits: isInt ? 0 : 2,
+          maximumFractionDigits: isInt ? 0 : 2
+        }).replace(/\u00a0/g, ' ');
+        return currency ? `${formatted} ${currency}` : formatted;
+      }
+
+      function formatQty(qty) {
+        const val = round2(qty);
+        const isInt = Math.abs(val - Math.round(val)) < 1e-9;
+        return val.toLocaleString('ru-RU', {
+          minimumFractionDigits: isInt ? 0 : 0,
+          maximumFractionDigits: 2
+        }).replace(/\u00a0/g, ' ');
+      }
+
+      function formatDateRU(isoDate) {
+        if (!isoDate) return '—';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        return `${parts[2]}.${parts[1]}.${parts[0]}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function calculateTotals() {
+        let workCents = 0;
+        let matCents = 0;
+
+        const workItems = [];
+        const matItems = [];
+
+        for (const item of state.doc.items) {
+          const qty = Math.max(0, Number(item.qty) || 0);
+          const price = Math.max(0, Number(item.price) || 0);
+          const lineCents = Math.round(qty * price * 100);
+          const enriched = { ...item, qty, price, lineTotal: fromCents(lineCents) };
+
+          if (item.category === 'material') {
+            matCents += lineCents;
+            matItems.push(enriched);
+          } else {
+            workCents += lineCents;
+            workItems.push(enriched);
+          }
+        }
+
+        const subtotalCents = workCents + matCents;
+
+        const rawDisc = Math.max(0, Number(state.doc.discountValue) || 0);
+        let discountCents = 0;
+        if (rawDisc > 0) {
+          if (state.doc.discountType === 'percent') {
+            const pct = Math.min(100, rawDisc);
+            discountCents = Math.round(subtotalCents * pct / 100);
+          } else {
+            discountCents = Math.min(subtotalCents, toCents(rawDisc));
+          }
+        }
+
+        const totalCents = Math.max(0, subtotalCents - discountCents);
+
+        const prepayPct = Math.min(100, Math.max(0, Number(state.doc.prepaymentPercent) || 0));
+        const prepayCents = Math.round(totalCents * prepayPct / 100);
+        const remainderCents = Math.max(0, totalCents - prepayCents);
+
+        return {
+          workItems,
+          matItems,
+          workTotal: fromCents(workCents),
+          matTotal: fromCents(matCents),
+          subtotal: fromCents(subtotalCents),
+          discountAmount: fromCents(discountCents),
+          total: fromCents(totalCents),
+          prepayPct,
+          prepayAmount: fromCents(prepayCents),
+          remainderAmount: fromCents(remainderCents)
+        };
+      }
+
+      /* ======================================================================
+         LOCALSTORAGE: ЗАГРУЗКА И СОХРАНЕНИЕ
+         ====================================================================== */
+      function safeGet(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          // Игнорируем переполнение или блокировку хранилища
+        }
+      }
+
+      function loadState() {
+        const savedProfile = safeGet(STORAGE_KEYS.profile);
+        const savedCurrent = safeGet(STORAGE_KEYS.current);
+        const savedDrafts = safeGet(STORAGE_KEYS.drafts);
+
+        if (savedProfile && typeof savedProfile === 'object') {
+          state.profile = {
+            name: savedProfile.name || '',
+            contact: savedProfile.contact || '',
+            city: savedProfile.city || ''
+          };
+        } else {
+          state.profile = getExampleProfile();
+        }
+
+        if (savedCurrent && typeof savedCurrent === 'object' && Array.isArray(savedCurrent.items)) {
+          state.doc = savedCurrent;
+        } else {
+          state.doc = getExampleDoc();
+        }
+
+        state.drafts = Array.isArray(savedDrafts) ? savedDrafts : [];
+      }
+
+      function saveProfile() {
+        safeSet(STORAGE_KEYS.profile, state.profile);
+      }
+
+      function saveCurrentDoc() {
+        safeSet(STORAGE_KEYS.current, state.doc);
+        const statusEl = document.getElementById('autosaveStatus');
+        if (statusEl) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          statusEl.textContent = `Сохранено в ${hh}:${mm}`;
+        }
+      }
+
+      function saveDraftsList() {
+        safeSet(STORAGE_KEYS.drafts, state.drafts);
+        updateDraftsBadge();
+      }
+
+      function updateDraftsBadge() {
+        document.getElementById('draftsCount').textContent = String(state.drafts.length);
+      }
+
+      /* ======================================================================
+         УВЕДОМЛЕНИЕ (TOAST)
+         ====================================================================== */
+      let toastTimer = null;
+      function showToast(message) {
+        const el = document.getElementById('toast');
+        el.textContent = message;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      /* ======================================================================
+         ЗАПОЛНЕНИЕ ПОЛЕЙ РЕДАКТОРА ИЗ STATE
+         ====================================================================== */
+      function syncFormFieldsFromState() {
+        document.getElementById('masterName').value = state.profile.name || '';
+        document.getElementById('masterContact').value = state.profile.contact || '';
+        document.getElementById('masterCity').value = state.profile.city || '';
+
+        document.getElementById('docTitle').value = state.doc.title || '';
+        document.getElementById('docNumber').value = state.doc.number || '';
+        document.getElementById('docDate').value = state.doc.date || todayISO();
+        document.getElementById('docDuration').value = state.doc.duration || '';
+        document.getElementById('docValidUntil').value = state.doc.validUntil || '';
+        document.getElementById('clientName').value = state.doc.clientName || '';
+        document.getElementById('clientContact').value = state.doc.clientContact || '';
+        document.getElementById('currencySelect').value = state.doc.currency || '₽';
+
+        document.getElementById('discountValue').value = state.doc.discountValue ? state.doc.discountValue : '';
+        document.getElementById('prepaymentPercent').value =
+          state.doc.prepaymentPercent !== undefined && state.doc.prepaymentPercent !== null
+            ? state.doc.prepaymentPercent
+            : '';
+        document.getElementById('docNotes').value = state.doc.notes || '';
+
+        updateDiscountButtonsUI();
+      }
+
+      function updateDiscountButtonsUI() {
+        const isPercent = state.doc.discountType !== 'fixed';
+        document.getElementById('discTypePercent').classList.toggle('active', isPercent);
+        const fixedBtn = document.getElementById('discTypeFixed');
+        fixedBtn.classList.toggle('active', !isPercent);
+        fixedBtn.textContent = state.doc.currency || '₽';
+      }
+
+      /* ======================================================================
+         РЕНДЕР СПИСКА ПОЗИЦИЙ В РЕДАКТОРЕ
+         ====================================================================== */
+      function renderItemsEditor() {
+        const container = document.getElementById('itemsList');
+        container.innerHTML = '';
+
+        if (!state.doc.items.length) {
+          container.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:16px;font-size:13px;border:1px dashed var(--border-strong);border-radius:8px;">Нет позиций. Нажмите «+ Добавить строку».</div>';
+          return;
+        }
+
+        state.doc.items.forEach((item, idx) => {
+          const lineTotal = fromCents(Math.round((Number(item.qty) || 0) * (Number(item.price) || 0) * 100));
+          const row = document.createElement('div');
+          row.className = 'item-row';
+          row.dataset.id = item.id;
+
+          row.innerHTML = `
+            <div class="item-row-top">
+              <input type="text" class="js-item-name" placeholder="Наименование позиции #${idx + 1}" value="${escapeHtml(item.name)}">
+              <div class="item-row-actions">
+                <button type="button" class="btn btn-ghost btn-icon js-item-dup" title="Дублировать строку" aria-label="Дублировать">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+                <button type="button" class="btn btn-danger-ghost btn-icon js-item-del" title="Удалить строку" aria-label="Удалить">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="item-row-bottom">
+              <div class="form-group">
+                <label>Категория</label>
+                <select class="js-item-cat">
+                  <option value="work" ${item.category !== 'material' ? 'selected' : ''}>Работа</option>
+                  <option value="material" ${item.category === 'material' ? 'selected' : ''}>Материалы</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Кол-во</label>
+                <input type="number" class="js-item-qty tabular" min="0" step="any" value="${item.qty}">
+              </div>
+              <div class="form-group">
+                <label>Ед. изм.</label>
+                <input type="text" class="js-item-unit" list="unitsDatalist" value="${escapeHtml(item.unit)}">
+              </div>
+              <div class="form-group">
+                <label>Цена</label>
+                <input type="number" class="js-item-price tabular" min="0" step="any" value="${item.price}">
+              </div>
+              <div class="form-group col-span-2-sm">
+                <label>Сумма</label>
+                <div class="item-total-box tabular js-item-total">${escapeHtml(formatMoney(lineTotal, state.doc.currency))}</div>
+              </div>
+            </div>
+          `;
+
+          // События строки (без полной перерисовки DOM, чтобы не терялся фокус)
+          const nameInput = row.querySelector('.js-item-name');
+          const catSelect = row.querySelector('.js-item-cat');
+          const qtyInput = row.querySelector('.js-item-qty');
+          const unitInput = row.querySelector('.js-item-unit');
+          const priceInput = row.querySelector('.js-item-price');
+          const totalBox = row.querySelector('.js-item-total');
+
+          const updateLine = () => {
+            const sum = fromCents(Math.round((Number(item.qty) || 0) * (Number(item.price) || 0) * 100));
+            totalBox.textContent = formatMoney(sum, state.doc.currency);
+            saveCurrentDoc();
+            renderPreview();
+          };
+
+          nameInput.addEventListener('input', () => {
+            item.name = nameInput.value;
+            saveCurrentDoc();
+            renderPreview();
+          });
+
+          catSelect.addEventListener('change', () => {
+            item.category = catSelect.value;
+            saveCurrentDoc();
+            renderPreview();
+          });
+
+          qtyInput.addEventListener('input', () => {
+            item.qty = Math.max(0, parseFloat(qtyInput.value) || 0);
+            updateLine();
+          });
+
+          unitInput.addEventListener('input', () => {
+            item.unit = unitInput.value;
+            saveCurrentDoc();
+            renderPreview();
+          });
+
+          priceInput.addEventListener('input', () => {
+            item.price = Math.max(0, parseFloat(priceInput.value) || 0);
+            updateLine();
+          });
+
+          row.querySelector('.js-item-dup').addEventListener('click', () => {
+            const clone = { ...item, id: generateId() };
+            const pos = state.doc.items.findIndex((x) => x.id === item.id);
+            state.doc.items.splice(pos + 1, 0, clone);
+            saveCurrentDoc();
+            renderItemsEditor();
+            renderPreview();
+          });
+
+          row.querySelector('.js-item-del').addEventListener('click', () => {
+            state.doc.items = state.doc.items.filter((x) => x.id !== item.id);
+            saveCurrentDoc();
+            renderItemsEditor();
+            renderPreview();
+          });
+
+          container.appendChild(row);
+        });
+      }
+
+      /* ======================================================================
+         РЕНДЕР ЖИВОГО ПРЕДПРОСМОТРА ЛИСТА A4
+         ====================================================================== */
+      function buildTableSectionHtml(sectionNumber, title, items, subtotal, currency) {
+        if (!items.length) return '';
+        const rowsHtml = items.map((item, idx) => `
+          <tr>
+            <td class="center tabular" style="width: 30px; color: #64748b;">${idx + 1}</td>
+            <td>${escapeHtml(item.name || 'Без названия')}</td>
+            <td class="num tabular" style="width: 68px;">${escapeHtml(formatQty(item.qty))}</td>
+            <td class="center" style="width: 58px; color: #475569;">${escapeHtml(item.unit || 'шт')}</td>
+            <td class="num tabular" style="width: 96px;">${escapeHtml(formatMoney(item.price, currency))}</td>
+            <td class="num tabular" style="width: 104px; font-weight: 600;">${escapeHtml(formatMoney(item.lineTotal, currency))}</td>
+          </tr>
+        `).join('');
+
+        return `
+          <div class="doc-section">
+            <h2 class="doc-section-title">
+              <span>${sectionNumber}. ${title}</span>
+            </h2>
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th class="center">№</th>
+                  <th>Наименование</th>
+                  <th class="num">Кол-во</th>
+                  <th class="center">Ед.</th>
+                  <th class="num">Цена</th>
+                  <th class="num">Сумма</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="5" style="text-align: right;">Подитог «${title}»:</td>
+                  <td class="num tabular">${escapeHtml(formatMoney(subtotal, currency))}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderPreview() {
+        const cur = state.doc.currency || '₽';
+        const calc = calculateTotals();
+
+        // Заголовок и шапка
+        document.getElementById('pDocTitle').textContent = state.doc.title.trim() || 'Смета на выполнение работ';
+        const numText = state.doc.number.trim() ? `№ ${state.doc.number.trim()}` : 'Без номера';
+        document.getElementById('pDocNumberLine').textContent = `${numText} от ${formatDateRU(state.doc.date)}`;
+
+        const masterName = state.profile.name.trim() || 'Имя мастера / бригада';
+        document.getElementById('pMasterName').textContent = masterName;
+        document.getElementById('pMasterContact').textContent = state.profile.contact.trim();
+        document.getElementById('pMasterCity').textContent = state.profile.city.trim();
+        document.getElementById('pSigMaster').textContent = state.profile.name.trim() || '________________';
+
+        // Метаданные
+        const clientParts = [state.doc.clientName.trim(), state.doc.clientContact.trim()].filter(Boolean);
+        document.getElementById('pClient').textContent = clientParts.length ? clientParts.join(', ') : '—';
+        document.getElementById('pDate').textContent = formatDateRU(state.doc.date);
+        document.getElementById('pDuration').textContent = state.doc.duration.trim() || '—';
+        document.getElementById('pValidUntil').textContent = state.doc.validUntil.trim() || '—';
+
+        // Таблицы (с динамической нумерацией 1 / 2)
+        const tablesContainer = document.getElementById('pTablesContainer');
+        let secNum = 1;
+        let tablesHtml = '';
+
+        if (calc.workItems.length) {
+          tablesHtml += buildTableSectionHtml(secNum++, 'Работы', calc.workItems, calc.workTotal, cur);
+        }
+        if (calc.matItems.length) {
+          tablesHtml += buildTableSectionHtml(secNum++, 'Материалы', calc.matItems, calc.matTotal, cur);
+        }
+
+        if (!tablesHtml) {
+          tablesHtml = '<div class="doc-empty-state">Добавьте позиции слева, чтобы увидеть готовую таблицу расчёта.</div>';
+        }
+        tablesContainer.innerHTML = tablesHtml;
+
+        // Итоговый блок
+        const summaryEl = document.getElementById('pSummary');
+        let summaryHtml = '';
+
+        if (calc.workItems.length) {
+          summaryHtml += `<div class="doc-summary-row"><span>Работы</span><span class="tabular">${escapeHtml(formatMoney(calc.workTotal, cur))}</span></div>`;
+        }
+        if (calc.matItems.length) {
+          summaryHtml += `<div class="doc-summary-row"><span>Материалы</span><span class="tabular">${escapeHtml(formatMoney(calc.matTotal, cur))}</span></div>`;
+        }
+        if (calc.discountAmount > 0) {
+          const discLabel = state.doc.discountType === 'percent'
+            ? `Скидка (${formatQty(state.doc.discountValue)}%)`
+            : 'Скидка';
+          summaryHtml += `<div class="doc-summary-row"><span>${escapeHtml(discLabel)}</span><span class="tabular">−${escapeHtml(formatMoney(calc.discountAmount, cur))}</span></div>`;
+        }
+
+        summaryHtml += `<div class="doc-summary-row total"><span>Итого к оплате</span><span class="tabular">${escapeHtml(formatMoney(calc.total, cur))}</span></div>`;
+
+        if (calc.prepayPct > 0 && calc.total > 0) {
+          summaryHtml += `<div class="doc-summary-row prepay"><span>Аванс (${escapeHtml(formatQty(calc.prepayPct))}%)</span><span class="tabular">${escapeHtml(formatMoney(calc.prepayAmount, cur))}</span></div>`;
+          summaryHtml += `<div class="doc-summary-row remainder"><span>Остаток после сдачи</span><span class="tabular">${escapeHtml(formatMoney(calc.remainderAmount, cur))}</span></div>`;
+        }
+
+        summaryEl.innerHTML = summaryHtml;
+        document.getElementById('previewTotalBadge').textContent = `Итого: ${formatMoney(calc.total, cur)}`;
+
+        // Примечания
+        const notesText = state.doc.notes.trim();
+        const notesWrap = document.getElementById('pNotesWrap');
+        if (notesText) {
+          notesWrap.style.display = 'block';
+          document.getElementById('pNotes').textContent = notesText;
+        } else {
+          notesWrap.style.display = 'none';
+        }
+      }
+
+      /* ======================================================================
+         КОПИРОВАНИЕ ДЛЯ TELEGRAM / WHATSAPP
+         ====================================================================== */
+      function buildPlainText() {
+        const cur = state.doc.currency || '₽';
+        const calc = calculateTotals();
+        const lines = [];
+
+        const title = state.doc.title.trim() || 'Смета на выполнение работ';
+        const num = state.doc.number.trim() ? `№ ${state.doc.number.trim()}` : '';
+        lines.push(`📄 Смета: ${title}${num ? ' (' + num + ')' : ''}`);
+        lines.push(`Дата: ${formatDateRU(state.doc.date)}`);
+
+        if (state.profile.name.trim()) {
+          lines.push(`Исполнитель: ${state.profile.name.trim()}${state.profile.contact.trim() ? ' — ' + state.profile.contact.trim() : ''}`);
+        }
+        if (state.doc.clientName.trim()) {
+          lines.push(`Заказчик: ${state.doc.clientName.trim()}`);
+        }
+
+        if (calc.workItems.length) {
+          lines.push('');
+          lines.push('1. Работы:');
+          calc.workItems.forEach((it, i) => {
+            lines.push(`${i + 1}) ${it.name || 'Позиция'} — ${formatQty(it.qty)} ${it.unit} × ${formatMoney(it.price, cur)} = ${formatMoney(it.lineTotal, cur)}`);
+          });
+          lines.push(`Подитог: ${formatMoney(calc.workTotal, cur)}`);
+        }
+
+        if (calc.matItems.length) {
+          lines.push('');
+          lines.push('2. Материалы:');
+          calc.matItems.forEach((it, i) => {
+            lines.push(`${i + 1}) ${it.name || 'Позиция'} — ${formatQty(it.qty)} ${it.unit} × ${formatMoney(it.price, cur)} = ${formatMoney(it.lineTotal, cur)}`);
+          });
+          lines.push(`Подитог: ${formatMoney(calc.matTotal, cur)}`);
+        }
+
+        lines.push('');
+        if (calc.discountAmount > 0) {
+          lines.push(`Скидка: −${formatMoney(calc.discountAmount, cur)}`);
+        }
+        lines.push(`ИТОГО: ${formatMoney(calc.total, cur)}`);
+
+        if (calc.prepayPct > 0 && calc.total > 0) {
+          lines.push(`Аванс (${formatQty(calc.prepayPct)}%): ${formatMoney(calc.prepayAmount, cur)}`);
+          lines.push(`Остаток после сдачи: ${formatMoney(calc.remainderAmount, cur)}`);
+        }
+
+        if (state.doc.duration.trim()) {
+          lines.push(`Срок работ: ${state.doc.duration.trim()}`);
+        }
+        if (state.doc.validUntil.trim()) {
+          lines.push(`Цена действует: ${state.doc.validUntil.trim()}`);
+        }
+        if (state.doc.notes.trim()) {
+          lines.push(`Условия: ${state.doc.notes.trim()}`);
+        }
+
+        return lines.join('\n');
+      }
+
+      function copyToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Скопировано');
+        } catch (e) {
+          showToast('Не удалось скопировать');
+        }
+        document.body.removeChild(ta);
+      }
+
+      /* ======================================================================
+         УПРАВЛЕНИЕ ЧЕРНОВИКАМИ
+         ====================================================================== */
+      function saveCurrentAsDraft() {
+        const calc = calculateTotals();
+        const title = state.doc.title.trim() || 'Без названия';
+        const draft = {
+          id: generateId(),
+          savedAt: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+          title,
+          number: state.doc.number || '',
+          totalFormatted: formatMoney(calc.total, state.doc.currency || '₽'),
+          doc: JSON.parse(JSON.stringify(state.doc))
+        };
+        state.drafts.unshift(draft);
+        saveDraftsList();
+        renderDraftsList();
+        showToast('Черновик сохранён');
+      }
+
+      function renderDraftsList() {
+        const listEl = document.getElementById('draftsList');
+        if (!state.drafts.length) {
+          listEl.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:24px 10px;font-size:13px;">Сохранённых черновиков пока нет.<br>Нажмите «Сохранить текущую смету», чтобы вернуть её в любой момент.</div>';
+          return;
+        }
+
+        listEl.innerHTML = '';
+        state.drafts.forEach((d) => {
+          const item = document.createElement('div');
+          item.className = 'draft-item';
+          item.innerHTML = `
+            <div class="draft-info">
+              <div class="draft-name">${escapeHtml(d.title)}</div>
+              <div class="draft-meta tabular">${escapeHtml(d.number ? d.number + ' · ' : '')}${escapeHtml(d.totalFormatted)} · ${escapeHtml(d.savedAt)}</div>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn btn-sm js-open-draft">Открыть</button>
+              <button type="button" class="btn btn-danger-ghost btn-icon js-del-draft" title="Удалить">✕</button>
+            </div>
+          `;
+
+          item.querySelector('.js-open-draft').addEventListener('click', () => {
+            state.doc = JSON.parse(JSON.stringify(d.doc));
+            saveCurrentDoc();
+            syncFormFieldsFromState();
+            renderItemsEditor();
+            renderPreview();
+            closeModal('draftsModal');
+            showToast('Черновик загружен');
+          });
+
+          item.querySelector('.js-del-draft').addEventListener('click', () => {
+            state.drafts = state.drafts.filter((x) => x.id !== d.id);
+            saveDraftsList();
+            renderDraftsList();
+          });
+
+          listEl.appendChild(item);
+        });
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      /* ======================================================================
+         ПРИВЯЗКА СОБЫТИЙ
+         ====================================================================== */
+      function bindEvents() {
+        // Профиль мастера
+        const bindProfile = (id, key) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            state.profile[key] = e.target.value;
+            saveProfile();
+            renderPreview();
+          });
+        };
+        bindProfile('masterName', 'name');
+        bindProfile('masterContact', 'contact');
+        bindProfile('masterCity', 'city');
+
+        // Поля документа
+        const bindDoc = (id, key) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            state.doc[key] = e.target.value;
+            saveCurrentDoc();
+            renderPreview();
+          });
+        };
+        bindDoc('docTitle', 'title');
+        bindDoc('docNumber', 'number');
+        bindDoc('docDate', 'date');
+        bindDoc('docDuration', 'duration');
+        bindDoc('docValidUntil', 'validUntil');
+        bindDoc('clientName', 'clientName');
+        bindDoc('clientContact', 'clientContact');
+        bindDoc('docNotes', 'notes');
+
+        document.getElementById('currencySelect').addEventListener('change', (e) => {
+          state.doc.currency = e.target.value;
+          updateDiscountButtonsUI();
+          saveCurrentDoc();
+          renderItemsEditor();
+          renderPreview();
+        });
+
+        // Скидка и аванс
+        document.getElementById('discountValue').addEventListener('input', (e) => {
+          state.doc.discountValue = Math.max(0, parseFloat(e.target.value) || 0);
+          saveCurrentDoc();
+          renderPreview();
+        });
+
+        document.getElementById('discTypePercent').addEventListener('click', () => {
+          state.doc.discountType = 'percent';
+          updateDiscountButtonsUI();
+          saveCurrentDoc();
+          renderPreview();
+        });
+
+        document.getElementById('discTypeFixed').addEventListener('click', () => {
+          state.doc.discountType = 'fixed';
+          updateDiscountButtonsUI();
+          saveCurrentDoc();
+          renderPreview();
+        });
+
+        document.getElementById('prepaymentPercent').addEventListener('input', (e) => {
+          const v = Math.min(100, Math.max(0, parseFloat(e.target.value) || 0));
+          state.doc.prepaymentPercent = v;
+          saveCurrentDoc();
+          renderPreview();
+        });
+
+        // Добавление позиции
+        document.getElementById('btnAddItem').addEventListener('click', () => {
+          state.doc.items.push({
+            id: generateId(),
+            name: '',
+            category: 'work',
+            qty: 1,
+            unit: 'шт',
+            price: 0
+          });
+          saveCurrentDoc();
+          renderItemsEditor();
+          renderPreview();
+          // Фокус на новом поле
+          const inputs = document.querySelectorAll('.js-item-name');
+          if (inputs.length) inputs[inputs.length - 1].focus();
+        });
+
+        // Быстрый старт
+        document.getElementById('btnLoadExample').addEventListener('click', () => {
+          state.doc = getExampleDoc();
+          saveCurrentDoc();
+          syncFormFieldsFromState();
+          renderItemsEditor();
+          renderPreview();
+          showToast('Пример сметы загружен');
+        });
+
+        document.getElementById('btnNewBlank').addEventListener('click', () => {
+          state.doc = getBlankDoc();
+          saveCurrentDoc();
+          syncFormFieldsFromState();
+          renderItemsEditor();
+          renderPreview();
+          showToast('Создана пустая смета');
+        });
+
+        // Черновики
+        document.getElementById('btnSaveDraft').addEventListener('click', saveCurrentAsDraft);
+        document.getElementById('btnSaveDraftModal').addEventListener('click', saveCurrentAsDraft);
+        document.getElementById('btnOpenDrafts').addEventListener('click', () => {
+          renderDraftsList();
+          openModal('draftsModal');
+        });
+        document.getElementById('btnCloseDrafts').addEventListener('click', () => closeModal('draftsModal'));
+        document.getElementById('btnCloseDraftsFooter').addEventListener('click', () => closeModal('draftsModal'));
+
+        // Pro-модалка
+        document.getElementById('btnProInfo').addEventListener('click', () => openModal('proModal'));
+        document.getElementById('btnClosePro').addEventListener('click', () => closeModal('proModal'));
+        document.getElementById('btnCloseProFooter').addEventListener('click', () => closeModal('proModal'));
+
+        // Закрытие модалок по клику на фон
+        ['draftsModal', 'proModal'].forEach((id) => {
+          document.getElementById(id).addEventListener('click', (e) => {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+
+        // Печать / PDF
+        const triggerPrint = () => {
+          const prevTitle = document.title;
+          const docNum = (state.doc.number || 'smeta').trim();
+          const docName = (state.doc.title || 'Смета').trim().slice(0, 40);
+          document.title = `${docNum} — ${docName}`;
+          window.print();
+          document.title = prevTitle;
+        };
+        document.getElementById('btnPrintTop').addEventListener('click', triggerPrint);
+        document.getElementById('btnPrintMain').addEventListener('click', triggerPrint);
+        document.getElementById('btnPrintMobile').addEventListener('click', triggerPrint);
+
+        // Копирование текста для Telegram / WhatsApp
+        const triggerCopy = () => copyToClipboard(buildPlainText());
+        document.getElementById('btnCopyText').addEventListener('click', triggerCopy);
+        document.getElementById('btnCopyTextMobile').addEventListener('click', triggerCopy);
+
+        // Мобильные вкладки
+        document.querySelectorAll('.mobile-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const view = btn.dataset.tab;
+            document.body.dataset.mobileView = view;
+            document.querySelectorAll('.mobile-tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          });
+        });
+      }
+
+      /* ======================================================================
+         ИНИЦИАЛИЗАЦИЯ
+         ====================================================================== */
+      loadState();
+      syncFormFieldsFromState();
+      renderItemsEditor();
+      renderPreview();
+      updateDraftsBadge();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>
