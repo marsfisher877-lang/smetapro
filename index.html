@@ -2339,4 +2339,19 @@
     })();
   </script>
 </body>
+  <script>
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button, a');
+    if (!btn) return;
+    const text = (btn.innerText || btn.textContent || '').trim();
+
+    if (/скачать\s*pdf/i.test(text) && typeof gtag === 'function') {
+      gtag('event', 'download_pdf_click', { button_text: text });
+    }
+
+    if (/\bpro\b/i.test(text) && typeof gtag === 'function') {
+      gtag('event', 'pro_click', { button_text: text });
+    }
+  }, true);
+</script>
 </html>
