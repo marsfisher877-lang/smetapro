@@ -2339,17 +2339,32 @@
     })();
   </script>
 </body>
-  <script>
+  <!-- Отслеживание кликов по кнопкам "Скачать PDF" и "Pro" -->
+<script>
   document.addEventListener('click', function (e) {
     const btn = e.target.closest('button, a');
-    if (!btn) return;
+    if (!btn || typeof gtag !== 'function') return;
     const text = (btn.innerText || btn.textContent || '').trim();
 
-    if (/скачать\s*pdf/i.test(text) && typeof gtag === 'function') {
+    if (/скачать\s*pdf/i.test(text)) {
       gtag('event', 'download_pdf_click', { button_text: text });
+      return;
     }
 
-    if (/\bpro\b/i.test(text) && typeof gtag === 'function') {
+    let isProBtn = /\bpro\b/i.test(text);
+    if (!isProBtn && /настроить/i.test(text)) {
+      let node = btn.parentElement;
+      for (let i = 0; i < 3 && node; i++) {
+        const boxText = node.innerText || node.textContent || '';
+        if (boxText.length < 250 && /убрать подпись|сделано в сметапро|\bpro\b/i.test(boxText)) {
+          isProBtn = true;
+          break;
+        }
+        node = node.parentElement;
+      }
+    }
+
+    if (isProBtn) {
       gtag('event', 'pro_click', { button_text: text });
     }
   }, true);
