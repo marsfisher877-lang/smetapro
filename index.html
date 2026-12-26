@@ -2340,34 +2340,88 @@
     })();
   </script>
 </body>
-  <!-- Отслеживание кликов по кнопкам "Скачать PDF" и "Pro" -->
+<!-- Аналитика кликов + окно раннего доступа Pro -->
 <script>
-  document.addEventListener('click', function (e) {
-    const btn = e.target.closest('button, a');
-    if (!btn || typeof gtag !== 'function') return;
-    const text = (btn.innerText || btn.textContent || '').trim();
+  (function () {
+    const PRO_FORM_URL = 'https://forms.gle/DRfNznmApUC3HRjj8';
 
-    if (/скачать\s*pdf/i.test(text)) {
-      gtag('event', 'download_pdf_click', { button_text: text });
-      return;
-    }
+    function createProModal() {
+      let overlay = document.getElementById('spProModal');
+      if (overlay) return overlay;
 
-    let isProBtn = /\bpro\b/i.test(text);
-    if (!isProBtn && /настроить/i.test(text)) {
-      let node = btn.parentElement;
-      for (let i = 0; i < 3 && node; i++) {
-        const boxText = node.innerText || node.textContent || '';
-        if (boxText.length < 250 && /убрать подпись|сделано в сметапро|\bpro\b/i.test(boxText)) {
-          isProBtn = true;
-          break;
-        }
-        node = node.parentElement;
+      overlay = document.createElement('div');
+      overlay.id = 'spProModal';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,0.55);backdrop-filter:blur(2px);';
+
+      overlay.innerHTML =
+        '<div role="dialog" aria-modal="true" aria-labelledby="spProModalTitle" style="width:100%;max-width:440px;background:#fff;color:#0f172a;border-radius:16px;padding:24px;box-shadow:0 20px 50px rgba(15,23,42,0.28);font-family:Inter,system-ui,-apple-system,sans-serif;position:relative;box-sizing:border-box;">' +
+          '<button type="button" id="spProCloseX" aria-label="Закрыть" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border:none;border-radius:8px;background:#f1f5f9;color:#475569;font-size:20px;line-height:1;cursor:pointer;">&times;</button>' +
+          '<div style="display:inline-block;padding:3px 9px;border-radius:999px;background:#1f4654;color:#fff;font-size:11px;font-weight:700;letter-spacing:0.04em;margin-bottom:10px;">PRO</div>' +
+          '<h3 id="spProModalTitle" style="margin:0 0 8px;font-size:19px;font-weight:700;line-height:1.3;color:#0f172a;">СметаПро Pro — ранний доступ</h3>' +
+          '<p style="margin:0 0 14px;font-size:13.5px;line-height:1.5;color:#475569;">Сейчас готовим расширенную версию. В неё войдут:</p>' +
+          '<ul style="margin:0 0 18px;padding-left:18px;font-size:13.5px;line-height:1.6;color:#1e293b;">' +
+            '<li>Отключение подписи «Сделано в СметаПро» в PDF</li>' +
+            '<li>Свой логотип и реквизиты в шапке сметы</li>' +
+            '<li>Дополнительные шаблоны оформления КП</li>' +
+            '<li>Перенос смет и прайса между телефоном и ПК</li>' +
+          '</ul>' +
+          '<a href="' + PRO_FORM_URL + '" target="_blank" rel="noopener noreferrer" id="spProFormLink" style="display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;padding:12px 16px;border-radius:10px;background:#1f4654;color:#fff;font-size:14px;font-weight:600;">Записаться в ранний доступ</a>' +
+          '<button type="button" id="spProCloseBtn" style="display:block;width:100%;margin-top:8px;padding:10px 16px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#475569;font-size:13.5px;font-weight:500;cursor:pointer;">Закрыть</button>' +
+          '<p style="margin:10px 0 0;text-align:center;font-size:11.5px;color:#64748b;">Оставьте контакт в форме — без спама, сообщим о запуске.</p>' +
+        '</div>';
+
+      document.body.appendChild(overlay);
+
+      function closeModal() {
+        overlay.style.display = 'none';
       }
+
+      overlay.addEventListener('click', function (ev) {
+        if (ev.target === overlay) closeModal();
+      });
+      overlay.querySelector('#spProCloseX').addEventListener('click', closeModal);
+      overlay.querySelector('#spProCloseBtn').addEventListener('click', closeModal);
+      overlay.querySelector('#spProFormLink').addEventListener('click', function () {
+        if (typeof gtag === 'function') {
+          gtag('event', 'pro_form_click', { link_url: PRO_FORM_URL });
+        }
+      });
+
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && overlay.style.display === 'flex') closeModal();
+      });
+
+      return overlay;
     }
 
-    if (isProBtn) {
-      gtag('event', 'pro_click', { button_text: text });
+    function openProModal() {
+      const overlay = createProModal();
+      overlay.style.display = 'flex';
     }
-  }, true);
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('button, a');
+      if (!btn) return;
+      if (btn.id === 'spProFormLink' || btn.id === 'spProCloseX' || btn.id === 'spProCloseBtn') return;
+
+      const text = (btn.innerText || btn.textContent || '').trim();
+
+      if (btn.id === 'btnProInfo') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof gtag === 'function') {
+          gtag('event', 'pro_click', { button_text: text, button_id: 'btnProInfo' });
+        }
+        openProModal();
+        return;
+      }
+
+      if (btn.id === 'btnPrintMain' || /скачать\s*(?:\/\s*сохранить\s*)?pdf/i.test(text)) {
+        if (typeof gtag === 'function') {
+          gtag('event', 'download_pdf_click', { button_text: text, button_id: btn.id || '' });
+        }
+      }
+    }, true);
+  })();
 </script>
 </html>
